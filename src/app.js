@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import productRoutes from "./routes/product.routes.js";
+import categoryRoutes from "./routes/category.routes.js"; // Route danh mục
 
 const app = express();
 
@@ -13,8 +14,9 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
 
-// Nhóm route sản phẩm
+// Nhóm route sản phẩm và danh mục
 app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // Không khớp route nào: 404
 app.use((req, res) => {

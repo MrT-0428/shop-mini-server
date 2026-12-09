@@ -70,3 +70,38 @@ GET http://localhost:4000/api/products/6
 
 # Gọi đường dẫn không tồn tại để test 404 chung
 GET http://localhost:4000/api/xyz
+
+###
+
+# Bài tập 2: Lấy danh sách tên danh mục không trùng (mong đợi 200)
+GET http://localhost:4000/api/categories
+
+###
+
+# Bài tập 1: Cập nhật tồn kho hợp lệ (mong đợi 200)
+PATCH http://localhost:4000/api/products/1/stock
+Content-Type: application/json
+
+{
+  "stock": 25
+}
+
+###
+
+# Bài tập 1: Cập nhật tồn kho âm (mong đợi 400)
+PATCH http://localhost:4000/api/products/1/stock
+Content-Type: application/json
+
+{
+  "stock": -3
+}
+
+###
+
+# Bài tập 3: PUT với price âm (mong đợi 400)
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "price": -1
+}

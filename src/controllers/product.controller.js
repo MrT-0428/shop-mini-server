@@ -30,13 +30,45 @@ export function create(req, res) {
   res.status(201).json(product); // 201 Created
 }
 
-// PUT /api/products/:id
+// PUT /api/products/:id (bổ sung kiểm tra dữ liệu giống create)
 export function update(req, res) {
   const index = products.findIndex((p) => p.id === Number(req.params.id));
   if (index === -1) {
     return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
   }
-  products[index] = { ...products[index], ...req.body, id: products[index].id };
+
+  // Hợp nhất dữ liệu mới với sản phẩm hiện tại để kiểm tra đồng bộ
+  const nextData = { ...products[index], ...req.body, id: products[index].id };
+  if (
+    !nextData.name ||
+    typeof nextData.price !== "number" ||
+    Number.isNaN(nextData.price) ||
+    nextData.price < 0 ||
+    !nextData.category ||
+    typeof nextData.stock !== "number" ||
+    Number.isNaN(nextData.stock) ||
+    nextData.stock < 0
+  ) {
+    return res.status(400).json({ message: "Dữ liệu cập nhật hoặc price không hợp lệ" });
+  }
+
+  products[index] = nextData;
+  res.json(products[index]);
+}
+
+// PATCH /api/products/:id/stock (chỉ cập nhật stock, trả 400 nếu thiếu hoặc âm)
+export function updateStock(req, res) {
+  const index = products.findIndex((p) => p.id === Number(req.params.id));
+  if (index === -1) {
+    return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
+  }
+
+  const { stock } = req.body;
+  if (typeof stock !== "number" || Number.isNaN(stock) || stock < 0) {
+    return res.status(400).json({ message: "stock phải là số không âm" });
+  }
+
+  products[index].stock = stock;
   res.json(products[index]);
 }
 

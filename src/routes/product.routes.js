@@ -7,6 +7,7 @@ router.get("/", productController.getAll);
 router.get("/:id", productController.getById);
 router.post("/", productController.create);
 router.put("/:id", productController.update);
+router.patch("/:id/stock", productController.updateStock); // Cập nhật riêng tồn kho
 router.delete("/:id", productController.remove);
 
 export default router;
