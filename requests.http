@@ -1,0 +1,72 @@
+# Kiểm tra server sống (mong đợi 200 ok)
+GET http://localhost:4000/api/health
+
+###
+
+# Lấy toàn bộ sản phẩm tạm trong bộ nhớ (mong đợi 200)
+GET http://localhost:4000/api/products
+
+###
+
+# Tìm theo tên "thun" và danh mục "Thời trang" (mong đợi 200, ra Áo thun basic)
+GET http://localhost:4000/api/products?keyword=thun&category=Thời trang
+
+###
+
+# Tìm "ao" có dấu -> đang lưu bộ nhớ chưa bỏ dấu nên ra mảng rỗng [] (mong đợi 200)
+GET http://localhost:4000/api/products?keyword=ao
+
+###
+
+# Lấy 1 sản phẩm theo id = 2 (mong đợi 200)
+GET http://localhost:4000/api/products/2
+
+###
+
+# Thêm sản phẩm mới hợp lệ (mong đợi 201 Created, id = 7)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "Mũ lưỡi trai",
+  "price": 99000,
+  "category": "Phụ kiện",
+  "stock": 30
+}
+
+###
+
+# Thêm sai dữ liệu: tên rỗng, giá âm (mong đợi 400 Bad Request)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+###
+
+# Sửa giá và tồn kho của sản phẩm id = 1 (mong đợi 200)
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "price": 135000,
+  "stock": 10
+}
+
+###
+
+# Xóa sản phẩm id = 6 (mong đợi 204 No Content, không có body trả về)
+DELETE http://localhost:4000/api/products/6
+
+###
+
+# Lấy lại sản phẩm id = 6 sau khi xóa (mong đợi 404 Not Found)
+GET http://localhost:4000/api/products/6
+
+###
+
+# Gọi đường dẫn không tồn tại để test 404 chung
+GET http://localhost:4000/api/xyz
