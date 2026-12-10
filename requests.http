@@ -102,3 +102,23 @@ DELETE {{api}}/products/1
 
 # Xem chi tiết đơn hàng id = 1 vừa tạo (mong đợi 200)
 GET {{api}}/orders/1
+
+###
+
+# Lọc đơn hàng theo trạng thái pending (mong đợi 200)
+GET {{api}}/orders?status=pending
+
+###
+
+# Lọc đơn hàng với status sai -> mong đợi 400
+GET {{api}}/orders?status=invalid_status
+
+###
+
+# Hủy đơn hàng id = 1 -> mong đợi 200 và tồn kho sản phẩm được cộng lại trong MySQL
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
