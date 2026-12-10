@@ -1,107 +1,104 @@
+@api = http://localhost:4000/api
+
 # Kiểm tra server sống (mong đợi 200 ok)
-GET http://localhost:4000/api/health
+GET {{api}}/health
 
 ###
 
-# Lấy toàn bộ sản phẩm tạm trong bộ nhớ (mong đợi 200)
-GET http://localhost:4000/api/products
+# Lấy danh sách danh mục từ MySQL (mong đợi 200, 4 danh mục)
+GET {{api}}/categories
 
 ###
 
-# Tìm theo tên "thun" và danh mục "Thời trang" (mong đợi 200, ra Áo thun basic)
-GET http://localhost:4000/api/products?keyword=thun&category=Thời trang
+# Phân trang + sắp xếp giá tăng dần (mong đợi 200, 4 SP rẻ nhất, total: 12, totalPages: 3)
+GET {{api}}/products?page=1&limit=4&sort=price_asc
 
 ###
 
-# Tìm "ao" có dấu -> đang lưu bộ nhớ chưa bỏ dấu nên ra mảng rỗng [] (mong đợi 200)
-GET http://localhost:4000/api/products?keyword=ao
+# Tìm kiếm không phân biệt dấu nhờ collation utf8mb4_unicode_ci (mong đợi 200)
+GET {{api}}/products?keyword=ao
 
 ###
 
-# Lấy 1 sản phẩm theo id = 2 (mong đợi 200)
-GET http://localhost:4000/api/products/2
+# Lỗi 400 có danh sách errors tiếng Việt cho sort và page
+GET {{api}}/products?sort=abc&page=0
 
 ###
 
-# Thêm sản phẩm mới hợp lệ (mong đợi 201 Created, id = 7)
-POST http://localhost:4000/api/products
+# Lỗi 400 có danh sách errors cho tên quá ngắn, giá âm, thiếu danh mục
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "Mũ lưỡi trai",
-  "price": 99000,
-  "category": "Phụ kiện",
-  "stock": 30
+  "name": "A",
+  "price": -1
 }
 
 ###
 
-# Thêm sai dữ liệu: tên rỗng, giá âm (mong đợi 400 Bad Request)
-POST http://localhost:4000/api/products
+# Lỗi 400 do categoryId không tồn tại trong bảng categories
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "",
-  "price": -5
-}
-
-###
-
-# Sửa giá và tồn kho của sản phẩm id = 1 (mong đợi 200)
-PUT http://localhost:4000/api/products/1
-Content-Type: application/json
-
-{
-  "price": 135000,
+  "name": "Áo khoác gió",
+  "price": 320000,
+  "categoryId": 99,
   "stock": 10
 }
 
 ###
 
-# Xóa sản phẩm id = 6 (mong đợi 204 No Content, không có body trả về)
-DELETE http://localhost:4000/api/products/6
-
-###
-
-# Lấy lại sản phẩm id = 6 sau khi xóa (mong đợi 404 Not Found)
-GET http://localhost:4000/api/products/6
-
-###
-
-# Gọi đường dẫn không tồn tại để test 404 chung
-GET http://localhost:4000/api/xyz
-
-###
-
-# Bài tập 2: Lấy danh sách tên danh mục không trùng (mong đợi 200)
-GET http://localhost:4000/api/categories
-
-###
-
-# Bài tập 1: Cập nhật tồn kho hợp lệ (mong đợi 200)
-PATCH http://localhost:4000/api/products/1/stock
+# Thêm sản phẩm mới hợp lệ vào MySQL (mong đợi 201 Created)
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "stock": 25
+  "name": "Áo khoác gió",
+  "price": 320000,
+  "categoryId": 1,
+  "stock": 10,
+  "image": "/images/ao-khoac-gio.png",
+  "description": "Áo khoác gió nhẹ, cản gió tốt."
 }
 
 ###
 
-# Bài tập 1: Cập nhật tồn kho âm (mong đợi 400)
-PATCH http://localhost:4000/api/products/1/stock
+# Đặt hàng thành công bằng transaction: 2 áo thun (id 1) + 1 bình giữ nhiệt (id 4) -> mong đợi 201
+POST {{api}}/orders
 Content-Type: application/json
 
 {
-  "stock": -3
+  "customerName": "Nguyễn Văn An",
+  "phone": "0912345678",
+  "address": "123 Nguyễn Văn Cừ, TP.HCM",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 4, "quantity": 1 }
+  ]
 }
 
 ###
 
-# Bài tập 3: PUT với price âm (mong đợi 400)
-PUT http://localhost:4000/api/products/1
+# Đặt hàng vượt tồn kho -> mong đợi 409 Conflict và tồn kho không bị trừ
+POST {{api}}/orders
 Content-Type: application/json
 
 {
-  "price": -1
+  "customerName": "Trần Thị Bình",
+  "phone": "0987654321",
+  "address": "45 Lê Lợi, TP.HCM",
+  "items": [
+    { "productId": 2, "quantity": 50 }
+  ]
 }
+
+###
+
+# Xóa sản phẩm id = 1 (đã nằm trong đơn hàng) -> mong đợi 409 do khóa ngoại order_items
+DELETE {{api}}/products/1
+
+###
+
+# Xem chi tiết đơn hàng id = 1 vừa tạo (mong đợi 200)
+GET {{api}}/orders/1
